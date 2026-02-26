@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEAPONS, CATEGORIES, calcDamage, faqSchema } from '../lib/data';
+
+const title = 'CS2 Headshot Damage Chart — Every Weapon at Every Distance';
+const description = 'Complete headshot damage chart for all CS2 weapons. See which weapons can one-shot headshot through helmets at every distance.';
+
+const faq = [
+  { q: 'Which weapons one-shot headshot through helmet in CS2?', a: 'At point blank: AK-47, Desert Eagle, SG 553, SSG 08, AWP, SCAR-20, G3SG1, and R8 Revolver. At long range, only the AK-47, AWP, SSG 08, SCAR-20, and G3SG1 maintain one-shot headshot capability.' },
+  { q: 'Can the M4A1-S one-shot headshot?', a: 'Not against helmeted opponents. The M4A1-S deals approximately 106 damage to the head with helmet at point blank, but helmet reduces this to below 100 at medium range. Against unarmored opponents, it always one-shots to the head.' },
+  { q: 'Does the Deagle always one-shot headshot?', a: 'Against helmeted opponents, the Desert Eagle one-shots at close to medium range but drops off at very long distances due to range modifier. At 2000+ units, it may not kill in one headshot through helmet.' }
+];
+---
+<Base title={title} description={description} currentNav="/headshot-damage/" schema={faqSchema(faq)}>
+
+<div class="breadcrumb"><a href="/">Home</a> → Headshot Damage</div>
+
+<h1>CS2 Headshot Damage Chart</h1>
+<p>How much headshot damage every weapon deals at each distance, with and without helmet. Green values indicate a one-shot kill (100+ damage).</p>
+
+<h2>Headshot Damage vs Armor + Helmet</h2>
+<table class="stat-table" style="font-size:.82rem">
+  <thead>
+    <tr><th>Weapon</th><th>Point Blank</th><th>Close (500u)</th><th>Medium (1000u)</th><th>Long (2000u)</th><th>Very Long (3000u)</th></tr>
+  </thead>
+  <tbody>
+    {WEAPONS.filter(w => w.slug !== 'knife' && w.slug !== 'zeus-x27').map(w => {
+      const d0 = calcDamage(w, 0, 'head', true);
+      const d500 = calcDamage(w, 500, 'head', true);
+      const d1000 = calcDamage(w, 1000, 'head', true);
+      const d2000 = calcDamage(w, 2000, 'head', true);
+      const d3000 = calcDamage(w, 3000, 'head', true);
+      return (
+        <tr>
+          <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+          <td style={`color:${d0 >= 100 ? 'var(--green)' : 'var(--text2)'};font-weight:${d0 >= 100 ? '600' : '400'}`}>{d0}</td>
+          <td style={`color:${d500 >= 100 ? 'var(--green)' : 'var(--text2)'};font-weight:${d500 >= 100 ? '600' : '400'}`}>{d500}</td>
+          <td style={`color:${d1000 >= 100 ? 'var(--green)' : 'var(--text2)'};font-weight:${d1000 >= 100 ? '600' : '400'}`}>{d1000}</td>
+          <td style={`color:${d2000 >= 100 ? 'var(--green)' : 'var(--text2)'};font-weight:${d2000 >= 100 ? '600' : '400'}`}>{d2000}</td>
+          <td style={`color:${d3000 >= 100 ? 'var(--green)' : 'var(--text2)'};font-weight:${d3000 >= 100 ? '600' : '400'}`}>{d3000}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<h2>Headshot Damage vs No Armor</h2>
+<table class="stat-table" style="font-size:.82rem">
+  <thead>
+    <tr><th>Weapon</th><th>Point Blank</th><th>Close (500u)</th><th>Medium (1000u)</th><th>Long (2000u)</th></tr>
+  </thead>
+  <tbody>
+    {WEAPONS.filter(w => w.slug !== 'knife' && w.slug !== 'zeus-x27').map(w => {
+      const d0 = calcDamage(w, 0, 'head', false);
+      const d500 = calcDamage(w, 500, 'head', false);
+      const d1000 = calcDamage(w, 1000, 'head', false);
+      const d2000 = calcDamage(w, 2000, 'head', false);
+      return (
+        <tr>
+          <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+          <td style={`color:${d0 >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{d0}</td>
+          <td style={`color:${d500 >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{d500}</td>
+          <td style={`color:${d1000 >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{d1000}</td>
+          <td style={`color:${d2000 >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{d2000}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<h2>One-Shot Headshot Summary</h2>
+<p>Weapons that can kill with a single headshot against a helmeted opponent, and the maximum distance at which they can do so.</p>
+
+<div class="faq">
+  <h2>FAQ</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/wallbang-damage/">Wallbangs</a>
+  <a href="/weapons/">All Weapons</a>
+</div>
+
+</Base>

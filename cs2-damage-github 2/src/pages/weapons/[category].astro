@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import { WEAPONS, CATEGORIES, calcDamage, breadcrumbSchema } from '../../lib/data';
+
+export function getStaticPaths() {
+  return CATEGORIES.map(cat => ({
+    params: { category: cat.slug },
+    props: { category: cat }
+  }));
+}
+
+const { category } = Astro.props;
+const catWeapons = WEAPONS.filter(w => w.category === category.slug);
+const title = `CS2 ${category.name} — All ${category.name} Damage Stats & Comparison`;
+const description = `Complete damage data for all CS2 ${category.name.toLowerCase()}. Compare base damage, armor penetration, fire rate, headshot damage, and shots to kill for every ${category.name.toLowerCase().replace(/s$/, '')} in Counter-Strike 2.`;
+---
+<Base title={title} description={description} currentNav="/weapons/">
+
+<div class="breadcrumb"><a href="/">Home</a> → <a href="/weapons/">Weapons</a> → {category.name}</div>
+
+<h1>CS2 {category.name}</h1>
+<p>{category.description}</p>
+
+<table class="stat-table">
+  <thead>
+    <tr><th>Weapon</th><th>Price</th><th>Damage</th><th>Armor Pen</th><th>RPM</th><th>Mag</th><th>Move Speed</th><th>Head (Armor)</th><th>Chest (Armor)</th></tr>
+  </thead>
+  <tbody>
+    {catWeapons.map(w => {
+      const hd = calcDamage(w, 0, 'head', true);
+      const cd = calcDamage(w, 0, 'chest', true);
+      return (
+        <tr>
+          <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+          <td>${w.price}</td>
+          <td>{w.damage}</td>
+          <td>{w.armorPen}%</td>
+          <td>{w.rpm}</td>
+          <td>{w.magSize}</td>
+          <td>{w.moveSpeed} u/s</td>
+          <td style={`color:${hd >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{hd}</td>
+          <td>{cd}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<h2>Damage at Distance — {category.name}</h2>
+<p>How much damage each {category.name.toLowerCase().replace(/s$/, '')} deals to the chest of an armored opponent at various distances.</p>
+<table class="stat-table">
+  <thead>
+    <tr><th>Weapon</th><th>Point Blank</th><th>Close (500u)</th><th>Medium (1000u)</th><th>Long (2000u)</th></tr>
+  </thead>
+  <tbody>
+    {catWeapons.map(w => (
+      <tr>
+        <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+        <td>{calcDamage(w, 0, 'chest', true)}</td>
+        <td>{calcDamage(w, 500, 'chest', true)}</td>
+        <td>{calcDamage(w, 1000, 'chest', true)}</td>
+        <td>{calcDamage(w, 2000, 'chest', true)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<h2>{category.name} Details</h2>
+<div class="card-grid">
+  {catWeapons.map(w => (
+    <a href={`/weapon/${w.slug}/`} class="card" style="text-decoration:none">
+      <h3>{w.name}</h3>
+      <span class="price">${w.price} • ${w.killReward} kill reward</span>
+      <p style="font-size:.85rem;color:var(--text2);margin:.5rem 0 0">{w.description.substring(0, 120)}...</p>
+      <div style="margin-top:.4rem">
+        {w.tags.slice(0, 3).map(t => <span class="tag">{t}</span>)}
+      </div>
+    </a>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/weapons/">All Weapons</a>
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/compare/">Compare</a>
+  {CATEGORIES.filter(c => c.slug !== category.slug).map(c => (
+    <a href={`/weapons/${c.slug}/`}>{c.name}</a>
+  ))}
+</div>
+
+</Base>

@@ -1,0 +1,165 @@
+---
+import Base from '../../layouts/Base.astro';
+import { WEAPONS, CATEGORIES, HITBOXES, DISTANCES, calcDamage, shotsToKill, faqSchema, breadcrumbSchema } from '../../lib/data';
+
+export function getStaticPaths() {
+  return WEAPONS.map(w => ({
+    params: { slug: w.slug },
+    props: { weapon: w }
+  }));
+}
+
+const { weapon } = Astro.props;
+const category = CATEGORIES.find(c => c.slug === weapon.category);
+const catWeapons = WEAPONS.filter(w => w.category === weapon.category && w.slug !== weapon.slug);
+const title = `${weapon.name} Damage Stats — CS2 ${weapon.name} Armor Pen, Headshot & Range Data`;
+const description = `Complete ${weapon.name} damage data for CS2. Base damage ${weapon.damage}, armor penetration ${weapon.armorPen}%, ${weapon.rpm} RPM. Damage at every distance, shots to kill, and pro tips.`;
+
+const penLabels = ['None', 'Low', 'Medium', 'High'];
+
+// Generate FAQ
+const headDmgArmor = calcDamage(weapon, 0, 'head', true);
+const canOneTap = headDmgArmor >= 100;
+const faq = [
+  { q: `How much damage does the ${weapon.name} do in CS2?`, a: `The ${weapon.name} deals ${weapon.damage} base damage per bullet. Against armored opponents (${weapon.armorPen}% armor penetration), it deals ${calcDamage(weapon, 0, 'chest', true)} to the chest and ${headDmgArmor} to the head at point blank range.` },
+  { q: `Can the ${weapon.name} one-shot headshot in CS2?`, a: canOneTap ? `Yes, the ${weapon.name} can one-shot headshot helmeted opponents. At point blank it deals ${headDmgArmor} damage to the head through helmet.` : `No, the ${weapon.name} cannot one-shot headshot helmeted opponents. It deals ${headDmgArmor} damage to the head through helmet at point blank. Against unarmored opponents, it deals ${calcDamage(weapon, 0, 'head', false)} headshot damage.` },
+  { q: `How many shots does the ${weapon.name} need to kill?`, a: `Against an armored opponent at close range: ${shotsToKill(weapon, 500, 'chest', true)} chest shots, ${shotsToKill(weapon, 500, 'head', true)} headshot(s), or ${shotsToKill(weapon, 500, 'stomach', true)} stomach shots. At long range (2000u): ${shotsToKill(weapon, 2000, 'chest', true)} chest shots.` }
+];
+---
+<Base title={title} description={description} currentNav="/weapons/" schema={faqSchema(faq)}>
+
+<div class="breadcrumb">
+  <a href="/">Home</a> → <a href="/weapons/">Weapons</a> → <a href={`/weapons/${weapon.category}/`}>{category?.name}</a> → {weapon.name}
+</div>
+
+<div class="weapon-header">
+  <div class="info">
+    <h1>{weapon.name} — CS2 Damage Stats</h1>
+    <p>{weapon.description}</p>
+    <div style="margin-top:.5rem">
+      {weapon.tags.map(t => <span class="tag">{t}</span>)}
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-row"><span class="label">Price</span><span class="val">${weapon.price}</span></div>
+    <div class="stat-row"><span class="label">Kill Reward</span><span class="val">${weapon.killReward}</span></div>
+    <div class="stat-row"><span class="label">Base Damage</span><span class="val">{weapon.damage}</span></div>
+    <div class="stat-row"><span class="label">Armor Penetration</span><span class="val">{weapon.armorPen}%</span></div>
+    <div class="stat-row"><span class="label">Fire Rate</span><span class="val">{weapon.rpm} RPM</span></div>
+    <div class="stat-row"><span class="label">Magazine / Reserve</span><span class="val">{weapon.magSize} / {weapon.reserveAmmo}</span></div>
+    <div class="stat-row"><span class="label">Reload Time</span><span class="val">{weapon.reloadTime}s</span></div>
+    <div class="stat-row"><span class="label">Move Speed</span><span class="val">{weapon.moveSpeed} u/s</span></div>
+    <div class="stat-row"><span class="label">Wall Penetration</span><span class="val">{penLabels[weapon.penetration]}</span></div>
+  </div>
+</div>
+
+<h2>Damage at Point Blank</h2>
+<div class="damage-grid">
+  {HITBOXES.map(hb => {
+    const dmgArmor = calcDamage(weapon, 0, hb.slug, true);
+    const dmgNoArmor = calcDamage(weapon, 0, hb.slug, false);
+    const stk = dmgArmor > 0 ? Math.ceil(100 / dmgArmor) : Infinity;
+    return (
+      <div class="damage-card">
+        <div class={`value ${dmgArmor >= 100 ? 'lethal' : ''}`}>{dmgArmor}</div>
+        <div class="label">{hb.name} (Armor)</div>
+        <div class="shots">{stk === Infinity ? '∞' : stk} shot{stk !== 1 ? 's' : ''} to kill</div>
+        <div style="font-size:.75rem;color:var(--text2);margin-top:.15rem">No armor: {dmgNoArmor}</div>
+      </div>
+    );
+  })}
+</div>
+
+<h2>Damage at All Distances (vs Armor + Helmet)</h2>
+<table class="stat-table">
+  <thead>
+    <tr><th>Distance</th><th>Head</th><th>Chest</th><th>Stomach</th><th>Legs</th><th>Chest STK</th></tr>
+  </thead>
+  <tbody>
+    {DISTANCES.map(d => {
+      const hd = calcDamage(weapon, d.units, 'head', true);
+      const cd = calcDamage(weapon, d.units, 'chest', true);
+      const sd = calcDamage(weapon, d.units, 'stomach', true);
+      const ld = calcDamage(weapon, d.units, 'legs', true);
+      const stk = cd > 0 ? Math.ceil(100 / cd) : Infinity;
+      return (
+        <tr>
+          <td>{d.label} ({d.units}u / {d.meters}m)</td>
+          <td style={`color:${hd >= 100 ? 'var(--green)' : 'var(--text2)'};font-weight:${hd >= 100 ? '600' : '400'}`}>{hd}</td>
+          <td>{cd}</td>
+          <td>{sd}</td>
+          <td>{ld}</td>
+          <td>{stk === Infinity ? '∞' : stk}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<h2>Damage Without Armor</h2>
+<table class="stat-table">
+  <thead>
+    <tr><th>Distance</th><th>Head</th><th>Chest</th><th>Stomach</th><th>Legs</th><th>Chest STK</th></tr>
+  </thead>
+  <tbody>
+    {DISTANCES.map(d => {
+      const hd = calcDamage(weapon, d.units, 'head', false);
+      const cd = calcDamage(weapon, d.units, 'chest', false);
+      const sd = calcDamage(weapon, d.units, 'stomach', false);
+      const ld = calcDamage(weapon, d.units, 'legs', false);
+      const stk = cd > 0 ? Math.ceil(100 / cd) : Infinity;
+      return (
+        <tr>
+          <td>{d.label}</td>
+          <td style={`color:${hd >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{hd}</td>
+          <td>{cd}</td>
+          <td>{sd}</td>
+          <td>{ld}</td>
+          <td>{stk === Infinity ? '∞' : stk}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<h2>Tips</h2>
+<ul class="tips">
+  {weapon.tips.map(tip => <li>{tip}</li>)}
+</ul>
+
+{catWeapons.length > 0 && (
+  <>
+    <h2>Other {category?.name}</h2>
+    <div class="card-grid">
+      {catWeapons.map(w => {
+        const hd = calcDamage(w, 0, 'head', true);
+        return (
+          <a href={`/weapon/${w.slug}/`} class="card" style="text-decoration:none">
+            <h3>{w.name}</h3>
+            <span class="price">${w.price}</span>
+            <p class="meta">{w.damage} dmg • {w.armorPen}% armor pen • {w.rpm} RPM</p>
+          </a>
+        );
+      })}
+    </div>
+  </>
+)}
+
+<div class="faq">
+  <h2>FAQ</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/compare/">Compare Weapons</a>
+  <a href="/weapons/">All Weapons</a>
+  <a href={`/weapons/${weapon.category}/`}>{category?.name}</a>
+</div>
+
+</Base>

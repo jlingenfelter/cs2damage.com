@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEAPONS, faqSchema } from '../lib/data';
+
+const title = 'CS2 Damage Calculator — Calculate Exact Weapon Damage';
+const description = 'Interactive CS2 damage calculator. Select any weapon, adjust distance and armor, and see exact damage for every hitbox with shots to kill and time to kill.';
+
+const weaponData = WEAPONS.map(w => ({
+  slug: w.slug, name: w.name, category: w.category, price: w.price,
+  damage: w.damage, armorPen: w.armorPen, headshotMultiplier: w.headshotMultiplier,
+  rangeModifier: w.rangeModifier, rpm: w.rpm, magSize: w.magSize, moveSpeed: w.moveSpeed
+}));
+
+const faq = [
+  { q: 'How accurate is this damage calculator?', a: 'This calculator uses the same damage formula as CS2: Base Damage × Hitbox Multiplier × Range Modifier × Armor Penetration. Values match in-game results within rounding differences.' },
+  { q: 'What is the range modifier in CS2?', a: 'The range modifier determines how much damage is lost per 500 game units of distance. A weapon with 80% range modifier retains 80% damage at 500 units, 64% at 1000 units, and so on (multiplicative).' },
+  { q: 'Do legs take reduced damage?', a: 'Yes. Leg shots deal 75% of base damage. However, legs are NOT protected by armor, so against armored opponents, leg shots can sometimes deal more effective damage than chest shots with low armor-pen weapons.' }
+];
+---
+<Base title={title} description={description} currentNav="/damage-calculator/" schema={faqSchema(faq)}>
+
+<div class="breadcrumb"><a href="/">Home</a> → Damage Calculator</div>
+
+<h1>CS2 Damage Calculator</h1>
+<p>Select a weapon, set the distance and armor, and see exact damage values for every hitbox.</p>
+
+<div id="damage-calc">
+  <div class="calc-section">
+    <div class="calc-row">
+      <label>Weapon</label>
+      <select id="calc-weapon"></select>
+    </div>
+    <div class="calc-row">
+      <label>Distance</label>
+      <input type="range" id="calc-distance" min="0" max="3000" value="0" step="100" style="flex:1"/>
+      <span id="dist-label" style="min-width:140px;font-size:.9rem;color:var(--text2)">0 units (0.0m)</span>
+    </div>
+    <div class="calc-row">
+      <label>Target HP</label>
+      <input type="range" id="calc-hp" min="1" max="100" value="100" style="flex:1"/>
+      <span id="hp-label" style="min-width:60px;font-size:.9rem;color:var(--text2)">100 HP</span>
+    </div>
+    <div class="calc-row">
+      <label>Armor</label>
+      <div class="toggle-group">
+        <button class="toggle-btn armor-toggle active" data-armor="true">With Armor + Helmet</button>
+        <button class="toggle-btn armor-toggle" data-armor="false">No Armor</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1rem">
+    <div style="flex:1;min-width:300px" id="calc-results"></div>
+    <div style="min-width:250px">
+      <h3>Weapon Stats</h3>
+      <div id="calc-details" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="weapon-data" set:html={JSON.stringify(weaponData)}></script>
+<script is:inline src="/calculator.js"></script>
+
+<h2>How CS2 Damage Is Calculated</h2>
+<p>Counter-Strike 2 uses a specific formula to determine how much damage each bullet deals. The base damage is modified by three factors: the hitbox multiplier (head 4x, chest 1x, stomach 1.25x, legs 0.75x), the range modifier which reduces damage over distance, and armor penetration which reduces damage against armored targets.</p>
+<p>The full formula is: <code style="background:var(--surface);padding:.2rem .5rem;border-radius:4px;font-size:.9rem">Final Damage = Base Damage × Hitbox Multiplier × (Range Modifier / 100) ^ (Distance / 500) × (Armor Pen / 100)</code></p>
+<p>Armor penetration only applies to protected hitboxes (head with helmet, chest, stomach). Leg shots bypass armor entirely, which is why low armor-pen weapons like the Glock-18 sometimes deal more effective damage to legs than chest against armored opponents.</p>
+
+<div class="faq">
+  <h2>FAQ</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/compare/">Compare Weapons</a>
+  <a href="/ttk/">Time to Kill</a>
+  <a href="/headshot-damage/">Headshot Chart</a>
+  <a href="/weapons/">All Weapons</a>
+</div>
+
+</Base>

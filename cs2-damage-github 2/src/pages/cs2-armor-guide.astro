@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEAPONS, calcDamage, faqSchema } from '../lib/data';
+
+const title = 'CS2 Armor Guide — How Armor & Helmet Work, When to Buy';
+const description = 'Complete guide to armor mechanics in CS2. Learn how kevlar and helmet reduce damage, when to buy armor, armor penetration explained, and optimal buy strategies.';
+
+const faq = [
+  { q: 'How much does armor cost in CS2?', a: 'Kevlar vest costs $650 and protects chest and stomach. Kevlar + Helmet costs $1000 total. If you already have kevlar, adding a helmet costs only $350. Armor does not need to be repurchased if it is above 50%.' },
+  { q: 'Does armor affect movement speed?', a: 'No. Unlike some other games, buying armor in CS2 does not affect your movement speed at all. There is no reason to skip armor for mobility.' },
+  { q: 'When should I skip helmet on CT side?', a: 'When the enemy team has a full AK-47 buy, helmets provide less value because the AK one-shots through helmet anyway. However, helmets still protect against incidental pistol and SMG headshots from flankers, so many players still buy full armor.' },
+  { q: 'What does armor penetration percentage mean?', a: 'A weapon with 77.5% armor penetration deals 77.5% of its normal damage to armored hitboxes. The remaining 22.5% is absorbed by the armor. Higher armor pen weapons are more effective against armored opponents.' },
+  { q: 'Do legs have armor protection?', a: 'No. Leg shots are never reduced by armor. This means against weapons with very low armor penetration (like the Glock-18 at 47%), shooting legs can actually deal more damage than shooting the chest of an armored opponent.' }
+];
+
+// Calculate damage difference with and without armor for key weapons
+const comparisonWeapons = WEAPONS.filter(w => ['ak-47', 'm4a1-s', 'glock-18', 'usp-s', 'ump-45', 'awp', 'desert-eagle', 'p250', 'mac-10', 'galil-ar'].includes(w.slug));
+---
+<Base title={title} description={description} currentNav="/cs2-armor-guide/" schema={faqSchema(faq)}>
+
+<div class="breadcrumb"><a href="/">Home</a> → Armor Guide</div>
+
+<h1>CS2 Armor & Helmet Guide</h1>
+<p>Everything you need to know about how armor works in Counter-Strike 2, including damage reduction, armor penetration, buy strategies, and when to skip helmet.</p>
+
+<h2>How Armor Works</h2>
+<p>Armor in CS2 reduces incoming damage to protected hitboxes (head, chest, stomach). The amount of reduction depends on the weapon's armor penetration value. A weapon with 77.5% armor penetration deals 77.5% of its normal damage through armor — meaning the armor absorbs 22.5% of the damage.</p>
+<p>Kevlar protects the chest and stomach. Adding a helmet extends protection to the head. Legs are never protected by armor, which creates interesting dynamics where leg shots can outperform chest shots against armored targets when using low armor-pen weapons.</p>
+
+<h2>Armor Cost and Buy Strategy</h2>
+<p>Kevlar vest costs $650 and kevlar + helmet costs $1000. If you already own kevlar and it is above 0%, adding a helmet only costs $350. Armor durability decreases as it absorbs damage, but you generally do not need to repurchase if it is above roughly 50%.</p>
+
+<h2>Damage With vs Without Armor</h2>
+<p>How much damage popular weapons deal to chest with and without armor at point blank range.</p>
+<table class="stat-table">
+  <thead>
+    <tr><th>Weapon</th><th>Armor Pen</th><th>Chest (No Armor)</th><th>Chest (Armor)</th><th>Damage Blocked</th><th>Head (No Helmet)</th><th>Head (Helmet)</th></tr>
+  </thead>
+  <tbody>
+    {comparisonWeapons.map(w => {
+      const noArmorChest = calcDamage(w, 0, 'chest', false);
+      const armorChest = calcDamage(w, 0, 'chest', true);
+      const noHelmetHead = calcDamage(w, 0, 'head', false);
+      const helmetHead = calcDamage(w, 0, 'head', true);
+      const blocked = noArmorChest - armorChest;
+      return (
+        <tr>
+          <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+          <td>{w.armorPen}%</td>
+          <td>{noArmorChest}</td>
+          <td>{armorChest}</td>
+          <td style="color:var(--green)">-{blocked}</td>
+          <td>{noHelmetHead}</td>
+          <td style={`color:${helmetHead >= 100 ? 'var(--red)' : 'var(--green)'}`}>{helmetHead}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+<h2>When to Skip Helmet (CT Side)</h2>
+<p>On CT side against a full T buy with AK-47s, the helmet does not prevent one-shot headshots from the AK. Some players skip helmet to save $350 for utility. However, helmet still protects against Glock force buys, SMG flanks, and pistol rounds. In most situations, buying helmet is the safer choice.</p>
+
+<h2>Armor Penetration by Weapon Class</h2>
+<p>Armor penetration varies significantly between weapon classes. Rifles and the Desert Eagle have the highest values, while pistols like the Glock-18 and SMGs like the PP-Bizon have very low armor pen, making them much less effective against armored opponents.</p>
+
+<div class="faq">
+  <h2>FAQ</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/headshot-damage/">Headshot Chart</a>
+  <a href="/weapons/">All Weapons</a>
+</div>
+
+</Base>

@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEAPONS, CATEGORIES, calcDamage, faqSchema } from '../lib/data';
+
+const title = 'CS2 Damage Calculator — Weapon Damage, Armor Penetration & Shots to Kill';
+const description = 'Calculate exact damage values for every CS2 weapon. Compare armor penetration, headshot damage, range dropoff, time to kill, and shots to kill at any distance.';
+
+const faq = [
+  { q: 'How does armor penetration work in CS2?', a: 'Each weapon has an armor penetration percentage. When hitting an armored hitbox (head, chest, stomach), damage is multiplied by this percentage. A weapon with 77.5% armor pen deals 77.5% of its normal damage to armored opponents.' },
+  { q: 'Does distance affect damage in CS2?', a: 'Yes. Every weapon has a range modifier that reduces damage over distance. The modifier is applied per 500 game units (approximately 12.5 meters). Sniper rifles have very high range modifiers (98-99%) meaning almost no dropoff, while shotguns drop off rapidly.' },
+  { q: 'Which CS2 weapons can one-shot headshot through helmet?', a: 'The AK-47, Desert Eagle, SG 553, SSG 08, AWP, SCAR-20, and G3SG1 can all one-shot headshot helmeted opponents at close range. The AK-47 and AWP maintain this at virtually any distance.' },
+  { q: 'What is the headshot multiplier in CS2?', a: 'All weapons in CS2 have a 4x headshot damage multiplier. This means head damage equals the base damage times 4. Armor penetration is then applied if the target has a helmet.' }
+];
+---
+<Base title={title} description={description} currentNav="/" schema={faqSchema(faq)}>
+
+<div class="hero">
+  <h1>CS2 Damage Calculator</h1>
+  <p>Calculate exact damage values for every weapon in Counter-Strike 2. Compare armor penetration, headshot damage, range dropoff, time to kill, and more.</p>
+  <div class="internal-links" style="justify-content:center">
+    <a href="/damage-calculator/">Open Calculator</a>
+    <a href="/compare/">Compare Weapons</a>
+    <a href="/ttk/">Time to Kill Rankings</a>
+  </div>
+</div>
+
+<h2>Weapon Categories</h2>
+<div class="card-grid">
+  {CATEGORIES.map(cat => {
+    const catWeapons = WEAPONS.filter(w => w.category === cat.slug);
+    return (
+      <a href={`/weapons/${cat.slug}/`} class="card" style="text-decoration:none">
+        <h3>{cat.name}</h3>
+        <p class="meta">{catWeapons.length} weapons</p>
+        <p style="font-size:.85rem;color:var(--text2);margin:0">{cat.description}</p>
+      </a>
+    );
+  })}
+</div>
+
+<h2>Quick Damage Reference — Popular Weapons</h2>
+<table class="stat-table">
+  <thead>
+    <tr><th>Weapon</th><th>Price</th><th>Base Dmg</th><th>Armor Pen</th><th>Head (Armor)</th><th>Chest (Armor)</th><th>One-Tap?</th></tr>
+  </thead>
+  <tbody>
+    {WEAPONS.filter(w => ['ak-47','m4a4','m4a1-s','awp','desert-eagle','glock-18','usp-s','galil-ar','famas','ump-45','p250','mac-10'].includes(w.slug)).map(w => {
+      const headDmg = calcDamage(w, 0, 'head', true);
+      const chestDmg = calcDamage(w, 0, 'chest', true);
+      return (
+        <tr>
+          <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+          <td>${w.price}</td>
+          <td>{w.damage}</td>
+          <td>{w.armorPen}%</td>
+          <td style={`color:${headDmg >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{headDmg}</td>
+          <td>{chestDmg}</td>
+          <td style={`color:${headDmg >= 100 ? 'var(--green)' : 'var(--red)'}`}>{headDmg >= 100 ? 'Yes' : 'No'}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+<p style="font-size:.82rem;text-align:center">Damage shown at point-blank range vs armored opponent. <a href="/weapons/">View all weapons →</a></p>
+
+<h2>All Weapons</h2>
+<div class="card-grid">
+  {WEAPONS.filter(w => w.slug !== 'knife' && w.slug !== 'zeus-x27').map(w => {
+    const headDmg = calcDamage(w, 0, 'head', true);
+    return (
+      <a href={`/weapon/${w.slug}/`} class="card" style="text-decoration:none">
+        <h3>{w.name}</h3>
+        <span class="price">${w.price}</span>
+        <p class="meta">{w.damage} dmg • {w.armorPen}% armor pen • {w.rpm} RPM</p>
+        <div style="margin-top:.3rem">
+          {w.tags.slice(0, 3).map(t => <span class="tag">{t}</span>)}
+        </div>
+      </a>
+    );
+  })}
+</div>
+
+<h2>Guides</h2>
+<div class="card-grid">
+  <a href="/cs2-armor-guide/" class="card" style="text-decoration:none"><h3>CS2 Armor Guide</h3><p class="meta">How armor and helmet work, when to buy, damage reduction explained</p></a>
+  <a href="/headshot-damage/" class="card" style="text-decoration:none"><h3>Headshot Damage Chart</h3><p class="meta">Every weapon's headshot damage at all distances</p></a>
+  <a href="/wallbang-damage/" class="card" style="text-decoration:none"><h3>Wallbang Damage Guide</h3><p class="meta">Wall penetration values and damage through surfaces</p></a>
+  <a href="/ttk/" class="card" style="text-decoration:none"><h3>Time to Kill Rankings</h3><p class="meta">Which weapons kill fastest at every distance</p></a>
+</div>
+
+<div class="faq">
+  <h2>Frequently Asked Questions</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+</Base>

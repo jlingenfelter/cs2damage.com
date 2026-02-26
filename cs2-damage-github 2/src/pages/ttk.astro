@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEAPONS, faqSchema } from '../lib/data';
+
+const title = 'CS2 Time to Kill (TTK) Rankings — Fastest Killing Weapons';
+const description = 'Ranked list of every CS2 weapon by time to kill. Adjust distance, hitbox, and armor to see which weapons kill fastest in Counter-Strike 2.';
+
+const weaponData = WEAPONS.map(w => ({
+  slug: w.slug, name: w.name, category: w.category,
+  damage: w.damage, armorPen: w.armorPen, headshotMultiplier: w.headshotMultiplier,
+  rangeModifier: w.rangeModifier, rpm: w.rpm
+}));
+
+const faq = [
+  { q: 'What is TTK in CS2?', a: 'TTK (Time to Kill) is the time it takes from the first bullet hitting to the target dying. It depends on the weapon fire rate and how many shots are needed to kill. A weapon that kills in 1 shot has 0ms TTK. A weapon firing at 600 RPM that needs 4 chest shots has a TTK of 300ms.' },
+  { q: 'Which CS2 weapon has the fastest TTK?', a: 'At point blank against armor, the AWP and Desert Eagle both have 0ms TTK with a headshot. For body shots, the Negev and P90 have among the fastest TTK due to their extremely high fire rates, despite lower per-bullet damage.' },
+  { q: 'How is TTK calculated?', a: 'TTK = (Shots to Kill - 1) × (60 / RPM) × 1000ms. The first shot is instant (0ms), and each subsequent shot takes time based on the fire rate. For example, 3 shots at 600 RPM: (3-1) × (60/600) × 1000 = 200ms.' }
+];
+---
+<Base title={title} description={description} currentNav="/ttk/" schema={faqSchema(faq)}>
+
+<div class="breadcrumb"><a href="/">Home</a> → Time to Kill</div>
+
+<h1>CS2 Time to Kill Rankings</h1>
+<p>Every weapon ranked by how quickly it can kill. Adjust distance, hitbox, and armor to see the fastest killing weapons in Counter-Strike 2.</p>
+
+<div id="ttk-tool">
+  <div class="calc-section">
+    <div class="calc-row">
+      <label>Hitbox</label>
+      <select id="ttk-hitbox">
+        <option value="chest" selected>Chest</option>
+        <option value="head">Head</option>
+        <option value="stomach">Stomach</option>
+        <option value="legs">Legs</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label>Distance</label>
+      <input type="range" id="ttk-distance" min="0" max="3000" value="500" step="100" style="flex:1"/>
+      <span id="ttk-dist-label" style="min-width:140px;font-size:.9rem;color:var(--text2)">500 units (12.5m)</span>
+    </div>
+    <div class="calc-row">
+      <label>Armor</label>
+      <div class="toggle-group">
+        <button class="toggle-btn armor-toggle active" data-armor="true">With Armor</button>
+        <button class="toggle-btn armor-toggle" data-armor="false">No Armor</button>
+      </div>
+    </div>
+  </div>
+  <div id="ttk-results" style="margin-top:1rem"></div>
+</div>
+
+<script type="application/json" id="weapon-data" set:html={JSON.stringify(weaponData)}></script>
+<script is:inline src="/calculator.js"></script>
+
+<h2>Understanding Time to Kill</h2>
+<p>Time to Kill (TTK) measures how long it takes a weapon to eliminate a target from the moment the first bullet connects. It factors in the weapon's fire rate and how many shots are needed at a given distance and hitbox. One-shot kill weapons like the AWP have a TTK of 0ms since only one bullet is needed.</p>
+<p>TTK is calculated as: <code style="background:var(--surface);padding:.2rem .5rem;border-radius:4px">(Shots to Kill - 1) × (60 / RPM) × 1000</code>. The first shot is instant, and each subsequent shot adds time based on the rate of fire.</p>
+<p>High fire rate weapons like the Negev (800 RPM) or P90 (857 RPM) can have surprisingly fast TTK even with lower damage because bullets arrive so quickly. Conversely, high-damage weapons like the Desert Eagle (267 RPM) have slow TTK if the first shot does not kill.</p>
+
+<div class="faq">
+  <h2>FAQ</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/compare/">Compare</a>
+  <a href="/headshot-damage/">Headshot Chart</a>
+  <a href="/weapons/">All Weapons</a>
+</div>
+
+</Base>

@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEAPONS, faqSchema } from '../lib/data';
+
+const title = 'CS2 Weapon Comparison — Compare Any Two Weapons Side by Side';
+const description = 'Compare any two CS2 weapons side by side. See damage, armor penetration, fire rate, time to kill, and headshot data for every distance.';
+
+const weaponData = WEAPONS.map(w => ({
+  slug: w.slug, name: w.name, category: w.category, price: w.price, killReward: w.killReward,
+  damage: w.damage, armorPen: w.armorPen, headshotMultiplier: w.headshotMultiplier,
+  rangeModifier: w.rangeModifier, rpm: w.rpm, magSize: w.magSize, reserveAmmo: w.reserveAmmo,
+  reloadTime: w.reloadTime, moveSpeed: w.moveSpeed
+}));
+
+const faq = [
+  { q: 'Is the AK-47 or M4A1-S better?', a: 'The AK-47 can one-shot headshot through helmets ($2700, T-side), while the M4A1-S cannot ($2900, CT-side). However, the M4A1-S has a tighter spray pattern, is silenced with no tracers, and has slightly higher base damage per bullet (38 vs 36). The AK-47 is generally considered better value due to the one-tap potential.' },
+  { q: 'Which SMG has the best armor penetration?', a: 'The P90 has the highest SMG armor penetration at 69%, followed by the UMP-45 at 65%. The UMP-45 is often preferred because it costs much less ($1200 vs $2350) and earns $600 per kill vs $300.' },
+  { q: 'M4A4 vs M4A1-S — which is better?', a: 'The M4A1-S deals more damage per bullet (38 vs 33) and is silenced, but has only 20 rounds vs 30. The M4A4 is better for spamming through smokes and wallbanging, while the M4A1-S rewards precise aim. Neither can one-shot headshot through helmets.' }
+];
+---
+<Base title={title} description={description} currentNav="/compare/" schema={faqSchema(faq)}>
+
+<div class="breadcrumb"><a href="/">Home</a> → Compare Weapons</div>
+
+<h1>CS2 Weapon Comparison</h1>
+<p>Select any two weapons to compare their stats, damage at every distance, and headshot kill potential side by side.</p>
+
+<div id="compare-tool">
+  <div class="calc-section">
+    <div class="calc-row">
+      <label>Weapon 1</label>
+      <select id="compare-w1"></select>
+    </div>
+    <div class="calc-row">
+      <label>Weapon 2</label>
+      <select id="compare-w2"></select>
+    </div>
+    <div class="calc-row">
+      <label>Armor</label>
+      <div class="toggle-group">
+        <button class="toggle-btn armor-toggle active" data-armor="true">With Armor</button>
+        <button class="toggle-btn armor-toggle" data-armor="false">No Armor</button>
+      </div>
+    </div>
+  </div>
+  <div id="compare-results" style="margin-top:1.5rem"></div>
+</div>
+
+<script type="application/json" id="weapon-data" set:html={JSON.stringify(weaponData)}></script>
+<script is:inline src="/calculator.js"></script>
+
+<div class="faq">
+  <h2>Common Comparisons</h2>
+  {faq.map(f => (
+    <details>
+      <summary>{f.q}</summary>
+      <div class="answer"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<div class="internal-links">
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/ttk/">Time to Kill</a>
+  <a href="/weapons/">All Weapons</a>
+</div>
+
+</Base>

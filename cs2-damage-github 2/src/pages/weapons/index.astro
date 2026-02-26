@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { WEAPONS, CATEGORIES, calcDamage } from '../../lib/data';
+
+const title = 'All CS2 Weapons — Complete Damage Stats & Data';
+const description = 'Complete database of every weapon in CS2 with damage values, armor penetration, fire rate, magazine size, movement speed, and more.';
+---
+<Base title={title} description={description} currentNav="/weapons/">
+
+<div class="breadcrumb"><a href="/">Home</a> → All Weapons</div>
+
+<h1>All CS2 Weapons</h1>
+<p>Complete stats for every weapon in Counter-Strike 2. Click any weapon for detailed damage tables, tips, and analysis.</p>
+
+{CATEGORIES.map(cat => {
+  const catWeapons = WEAPONS.filter(w => w.category === cat.slug);
+  return (
+    <>
+      <h2 id={cat.slug}>{cat.name}</h2>
+      <p>{cat.description}</p>
+      <table class="stat-table">
+        <thead>
+          <tr><th>Weapon</th><th>Price</th><th>Damage</th><th>Armor Pen</th><th>RPM</th><th>Mag</th><th>Head (Armor)</th><th>Chest (Armor)</th></tr>
+        </thead>
+        <tbody>
+          {catWeapons.map(w => {
+            const hd = calcDamage(w, 0, 'head', true);
+            const cd = calcDamage(w, 0, 'chest', true);
+            return (
+              <tr>
+                <td><a href={`/weapon/${w.slug}/`}>{w.name}</a></td>
+                <td>${w.price}</td>
+                <td>{w.damage}</td>
+                <td>{w.armorPen}%</td>
+                <td>{w.rpm}</td>
+                <td>{w.magSize}</td>
+                <td style={`color:${hd >= 100 ? 'var(--green)' : 'var(--text2)'}`}>{hd}</td>
+                <td>{cd}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </>
+  );
+})}
+
+<div class="internal-links" style="margin-top:2rem">
+  <a href="/damage-calculator/">Calculator</a>
+  <a href="/compare/">Compare</a>
+  <a href="/ttk/">TTK Rankings</a>
+  <a href="/headshot-damage/">Headshot Chart</a>
+</div>
+
+</Base>
